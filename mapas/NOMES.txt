@@ -1,0 +1,88 @@
+Salve cada imagem nesta pasta com um destes nomes (.webp, .png ou .jpg):
+
+The MacMillan Estate
+  coal-tower.png
+  groaning-storehouse.png
+  ironworks-of-misery.png
+  shelter-woods.png
+  suffocation-pit.png
+
+Autohaven Wreckers
+  azarovs-resting-place.png
+  blood-lodge.png
+  gas-heaven.png
+  wreckers-yard.png
+  wretched-shop.png
+
+Coldwind Farm
+  fractured-cowshed.png
+  rancid-abattoir.png
+  rotten-fields.png
+  the-thompson-house.png
+  torment-creek.png
+
+Crotus Prenn Asylum
+  disturbed-ward.png
+  father-campbells-chapel.png
+
+Backwater Swamp
+  grim-pantry.png
+  the-pale-rose.png
+
+Léry's Memorial Institute
+  treatment-theatre.png
+
+Red Forest
+  mothers-dwelling.png
+  the-temple-of-purgation.png
+
+Springwood
+  badham-preschool.png
+
+Gideon Meat Plant
+  the-game.png
+
+Yamaoka Estate
+  family-residence.png
+  sanctum-of-wrath.png
+
+Ormond
+  mount-ormond-resort.png
+  ormond-lake-mine.png
+
+Hawkins National Laboratory
+  the-underground-complex.png
+
+Grave of Glenvale
+  dead-dawg-saloon.png
+
+Silent Hill
+  midwich-elementary-school.png
+
+Raccoon City
+  raccoon-city-police-station-east-wing.png
+  raccoon-city-police-station-west-wing.png
+
+Forsaken Boneyard
+  dead-sands.png
+  eyrie-of-crows.png
+
+Withered Isle
+  fallen-refuge.png
+  freddy-fazbears-pizza.png
+  garden-of-joy.png
+  greenville-square.png
+
+The Decimated Borgo
+  forgotten-ruins.png
+  the-shattered-square.png
+
+Dvarka Deepwood
+  nostromo-wreckage.png
+  toba-landing.png
+
+Sleepless District
+  tricksters-delusion.png
+
+The Subdivisions
+  hartshorne-mall.png

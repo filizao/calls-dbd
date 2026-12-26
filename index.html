@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calls DBD</title>
+<meta name="description" content="Mapa numerado para passar calls de Dead by Daylight em grupo.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'><rect width='9' height='9' fill='%2315191a'/><path d='M3 1v7M6 1v7M1 3h7M1 6h7' stroke='%23e8e2d2' stroke-width='.5'/><rect x='6.3' y='1' width='1.7' height='1.7' fill='%23e5432f'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="entrada">
+  <form id="form-entrada">
+    <h1>Calls DBD</h1>
+    <p class="intro">O mapa dividido como o numpad. Clique onde o killer está e todo mundo da sala vê e ouve.</p>
+    <label for="nome">Seu nome</label>
+    <input id="nome" maxlength="16" autocomplete="nickname" required>
+    <label for="codigo">Código da partida</label>
+    <div class="linha">
+      <input id="codigo" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: K7M2QX">
+      <button type="submit" id="entrar">Entrar</button>
+    </div>
+    <p id="erro" role="alert"></p>
+    <button type="button" id="criar" class="principal">Criar partida nova</button>
+  </form>
+  <div class="numpad-deco" aria-hidden="true"><i>7</i><i>8</i><i class="quente">9</i><i>4</i><i>5</i><i>6</i><i>1</i><i>2</i><i>3</i></div>
+</main>
+
+<div id="sala" hidden>
+  <header>
+    <button id="copiar" title="Copiar o link da partida"><b id="cod"></b><span id="copiar-txt">Copiar link</span></button>
+    <ul id="jogadores" aria-label="Jogadores na sala"></ul>
+    <span id="status" role="status"></span>
+    <button id="voz" aria-pressed="true"></button>
+    <button id="sair">Sair</button>
+  </header>
+  <section id="area-mapa">
+    <div class="titulo">
+      <div><h2 id="mapa-nome">Nenhum mapa escolhido</h2><p id="mapa-reino"></p></div>
+      <button id="editar-refs">Editar referências</button>
+      <button id="trocar" class="principal">Escolher mapa</button>
+    </div>
+    <div id="moldura"><div id="tabuleiro"><img id="img" alt="" hidden><div id="grade"></div></div></div>
+    <p id="falta" hidden></p>
+  </section>
+  <aside>
+    <h3>O que marcar</h3>
+    <div id="tipos" role="radiogroup" aria-label="Tipo de call"></div>
+    <button id="limpar">Limpar marcações</button>
+    <h3>Últimas calls</h3>
+    <ol id="feed" aria-live="polite"></ol>
+  </aside>
+</div>
+
+<dialog id="seletor" aria-label="Escolher mapa">
+  <div class="busca"><input id="busca" type="search" placeholder="Buscar mapa ou reino" aria-label="Buscar mapa ou reino"><button id="fechar">Fechar</button></div>
+  <div class="rolagem"><div id="lista"></div></div>
+</dialog>
+
+<dialog id="refs" aria-labelledby="refs-mapa">
+  <form id="form-refs">
+    <h2 id="refs-mapa"></h2>
+    <p>Anote só o que nunca muda de lugar: cabana, main, carro, estrutura fixa. Gerador e totem não servem de referência. Combinem a cabana num número alto (7, 8 ou 9).</p>
+    <div id="campos-refs"></div>
+    <p id="refs-erro" role="alert"></p>
+    <div class="acoes">
+      <button type="button" id="copiar-refs">Copiar para o mapas.js</button>
+      <button type="button" id="fechar-refs">Cancelar</button>
+      <button type="submit" class="principal">Salvar para a sala</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js" integrity="sha384-Bi12oAdYr14AFkifhhBlMiJVpDvueq9uEXPV1B+vtGzvngGIdSIi/k4kDG+YDnyY" crossorigin="anonymous"></script>
+<script src="mapas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
