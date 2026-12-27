@@ -71,12 +71,18 @@ header{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .perigo .marca[data-tipo=killer]{background:var(--fundo);color:var(--osso)}
 aside h3{font-size:20px;font-weight:600;margin:20px 0 8px}
 aside h3:first-child{margin-top:8px}
-#tipos{display:grid;gap:4px}
-#tipos button{display:flex;align-items:center;gap:10px;text-align:left}
+.calls{display:grid;gap:4px}
+#tipos{display:contents}
+#ouvi:empty{display:none}
+#ouvi{color:var(--fraco);font-size:14px;margin-top:6px;overflow-wrap:anywhere}
+.calls button{display:flex;align-items:center;gap:10px;text-align:left}
 #tipos span{color:var(--c);width:20px;text-align:center}
-#tipos kbd{margin-left:auto;font:inherit;font-size:13px;color:var(--fraco)}
+.calls kbd{margin-left:auto;font:inherit;font-size:13px;color:var(--fraco)}
 #tipos [aria-checked=true]{background:var(--c);color:#15191a;border-color:var(--c);font-weight:600}
 #tipos [aria-checked=true] :is(span,kbd){color:inherit}
+#mic svg{flex:none;width:20px}
+#mic[aria-pressed=true]{background:var(--osso);color:var(--fundo);font-weight:600}
+#mic[aria-pressed=true] kbd{color:inherit}
 .ferramentas{display:grid;grid-template-columns:3fr 2fr;gap:4px;margin-top:8px}
 .ferramentas button{background:none;padding:0 6px}
 #feed{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
@@ -135,9 +141,9 @@ dialog::backdrop{background:#0009}
   .marca{font-size:12px;padding:2px 5px}
   .marca small{font-size:11px}
   aside h3:first-child{display:none}
-  #tipos{grid-template-columns:repeat(4,minmax(0,1fr))}
-  #tipos button{flex-direction:column;justify-content:center;gap:2px;padding:4px 2px;min-height:50px;font-size:14px;line-height:1.1}
-  #tipos kbd{display:none}
+  .calls{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .calls button{flex-direction:column;justify-content:center;gap:2px;padding:4px 2px;min-height:50px;font-size:14px;line-height:1.1}
+  .calls kbd{display:none}
   .ferramentas{margin-top:4px}
 }
 @media (max-width:480px){
@@ -170,9 +176,9 @@ dialog::backdrop{background:#0009}
   .marco.main{font-size:14px;padding:12px 16px}
   .marco.cabana{font-size:13px;padding:8px 7px}
   aside h3:first-child{display:none}
-  #tipos{grid-template-columns:repeat(4,minmax(0,1fr))}
-  #tipos button{flex-direction:column;justify-content:center;gap:2px;padding:4px 2px;font-size:14px;line-height:1.1}
-  #tipos kbd{display:none}
+  .calls{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .calls button{flex-direction:column;justify-content:center;gap:2px;padding:4px 2px;font-size:14px;line-height:1.1}
+  .calls kbd{display:none}
   aside h3{margin:12px 0 4px}
   #entrada{padding-block:16px}
   #entrada h1{font-size:44px}

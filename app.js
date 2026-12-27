@@ -172,14 +172,16 @@ const versao = (atual) => Math.max(Date.now(), atual + 1);
 
 /* ---------- ações ---------- */
 
-function marcar(casa) {
+// ligar: true põe, false tira, sem valor alterna (o clique).
+function marcar(casa, t = tipo, ligar) {
   if (!online()) return desenharStatus();
-  if (TIPOS[tipo].some) {
-    enviar("ping", { id: eu + Date.now() + Math.random(), tipo, casa, por: eu, nome });
+  if (TIPOS[t].some) {
+    if (ligar !== false) enviar("ping", { id: eu + Date.now() + Math.random(), tipo: t, casa, por: eu, nome });
   } else {
-    const m = sala.marcas[tipo + "/" + casa];
-    const ligada = m && m.on && m.rodada === sala.mapa.v;
-    enviar(`marca/${tipo}/${casa}`, { v: versao(m ? m.v : 0), por: eu, nome, rodada: sala.mapa.v, on: !ligada }, 1);
+    const m = sala.marcas[t + "/" + casa];
+    const ligada = !!(m && m.on && m.rodada === sala.mapa.v);
+    if (ligar === ligada) return;
+    enviar(`marca/${t}/${casa}`, { v: versao(m ? m.v : 0), por: eu, nome, rodada: sala.mapa.v, on: !ligada }, 1);
   }
 }
 // Mudar a versão do mapa apaga todas as marcas, que pertencem à rodada anterior.
@@ -192,6 +194,7 @@ function sair() {
   if (online()) presenca("tchau");
   sala = null;
   soltarTela();
+  desligarMic();
   for (const c of s.clientes) c.end();
   window.speechSynthesis?.cancel();
   history.replaceState(null, "", location.pathname + location.search);
@@ -270,6 +273,7 @@ function avisar(quem, t, casa, por) {
   anotar(quem, `${TIPOS[t].nome} no ${casa}${ref && " · " + ref}`, t);
   if (voz && por !== eu && window.speechSynthesis) {
     if (t === "killer") speechSynthesis.cancel(); // killer fura a fila
+    faladas[t + "/" + casa] = Date.now();
     falar(`${TIPOS[t].fala} no ${casa}`); // só o número: a referência fica escrita na tela
   }
 }
@@ -284,6 +288,160 @@ function anotar(quem, texto, t) {
   $("feed").prepend(li);
   while ($("feed").children.length > 20) $("feed").lastChild.remove();
 }
+
+/* ---------- comando de voz ---------- */
+
+const NUMEROS = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, meia: 6, sete: 7, oito: 8, nove: 9 };
+// Inclui como o reconhecimento em português costuma escrever as palavras em inglês.
+const PALAVRAS = {
+  killer: "killers?|kill|kiler|quiler|quiller|kila|killa|quila|keller|quer? ler|qui ler|quele|^que la|assassino|matador",
+  indo: "indo",
+  ajuda: "ajuda|socorro",
+  gerador: "gerador|geradores|gera|gen|gem|jen",
+  totem: "totem|totens|toten",
+  portao: "portao|porta|saida",
+  escotilha: "escotilha|hatch|rat",
+};
+const COMANDO = new RegExp(
+  "(?:\\b(?<tirar>tira|tirar|apaga|apagar|remove|remover)\\s+(?:o\\s+|a\\s+)?)?" +
+  "\\b(?:" + Object.entries(PALAVRAS).map(([t, p]) => `(?<${t}>${p})`).join("|") + ")" +
+  "(?<liga>(?:\\s+(?:no|na|do|da|em|e|ta|esta|to|pro|numero|posicao)){0,3})\\s+" +
+  "(?<n>[1-9]|" + Object.keys(NUMEROS).join("|") + ")(?![\\w])", "g");
+
+// "que lá" só conta no começo da frase, para "acho que lá no 5" não virar killer.
+function entenderFala(texto, final = false) {
+  const limpo = semAcento(texto.replace(/n[º°]\.?\s*/gi, "no ")).replace(/[^a-z0-9]+/g, " ").trim();
+  const achados = [];
+  for (const m of limpo.matchAll(COMANDO)) {
+    // "ajuda um pouco" não é call: "um" só vale depois de "no", "na" ou "número"
+    const { n, liga, tirar } = m.groups;
+    if (/^uma?$/.test(n) && !/(no|na|numero|posicao)$/.test(liga)) continue;
+    achados.push({ tipo: Object.keys(PALAVRAS).find((k) => m.groups[k]), casa: NUMEROS[n] || Number(n), ligar: !tirar });
+  }
+  // a frase inteira é só "no 7": vale para o tipo selecionado na tela
+  const so = final && !achados.length && limpo.match(new RegExp("^no ([1-9]|" + Object.keys(NUMEROS).join("|") + ")$"));
+  if (so) achados.push({ tipo: null, casa: NUMEROS[so[1]] || Number(so[1]), ligar: true });
+  return achados;
+}
+
+const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
+const faladas = {}; // o que o site acabou de falar, para não obedecer à própria voz
+const ditas = {};
+let mic = null, somMic = null, faixaMic = null;
+
+function obedecer({ tipo: dito, casa, ligar }) {
+  const t = dito || tipo;
+  const chave = t + "/" + casa, agora = Date.now();
+  if (agora - (faladas[chave] || 0) < 5000) return; // eco da caixa de som
+  if (agora - (ditas[chave + ligar] || 0) < 2500) return;
+  if (!online()) return;
+  ditas[chave + ligar] = agora;
+  marcar(casa, t, ligar);
+  bipe();
+}
+function bipe() { // quem está no jogo não vê a tela: o bipe confirma que a call saiu
+  if (!somMic) return;
+  const o = somMic.createOscillator(), g = somMic.createGain(), t = somMic.currentTime;
+  o.frequency.value = 880;
+  g.gain.setValueAtTime(0.12, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+  o.connect(g).connect(somMic.destination);
+  o.start(t); o.stop(t + 0.13);
+}
+// Chrome recente reconhece a fala no próprio aparelho: mais rápido e sem mandar o áudio para a internet.
+async function vozNoAparelho() {
+  if (!Reconhecimento.available || !Reconhecimento.install) return false;
+  const o = { langs: ["pt-BR"], processLocally: true };
+  try {
+    const estado = await Reconhecimento.available(o);
+    if (estado === "available") return true;
+    if (estado === "unavailable") return false;
+    desenharMic("Baixando o pacote de voz em português. É só na primeira vez…");
+    const limite = new Promise((ok) => setTimeout(ok, 90000, false));
+    return await Promise.race([Reconhecimento.install(o), limite]);
+  } catch { return false; }
+}
+const FALHAS_MIC = {
+  "not-allowed": "O navegador não liberou o microfone. Permita no cadeado ao lado do endereço.",
+  "service-not-allowed": "Este navegador não permite comando de voz. Tente o Chrome.",
+  "audio-capture": "Nenhum microfone encontrado.",
+  "language-not-supported": "Este navegador não entende português. Tente o Chrome.",
+};
+function falhaMic(erro) { desligarMic(); desenharMic(FALHAS_MIC[erro]); }
+async function ligarMic() {
+  if (!Reconhecimento || !sala || mic) return;
+  try { somMic ??= new AudioContext(); somMic.resume(); } catch {}
+  const r = (mic = new Reconhecimento());
+  const local = await vozNoAparelho();
+  if (mic !== r) return; // desligou durante o download
+  if (local) {
+    r.processLocally = true;
+    // com a faixa própria dá para ligar o cancelamento de eco, que tira a voz do site e dos amigos
+    desenharMic("Libere o microfone se o navegador pedir.");
+    try {
+      const som = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      if (mic !== r) return som.getTracks().forEach((t) => t.stop());
+      faixaMic = som.getAudioTracks()[0];
+    } catch (erro) {
+      if (mic === r) falhaMic(erro.name === "NotFoundError" ? "audio-capture" : "not-allowed");
+      return;
+    }
+    // ajuda a reconhecer "killer", que não é palavra do português
+    try { r.phrases = ["killer", "killer no", "totem", "gerador no", "escotilha"].map((p) => new SpeechRecognitionPhrase(p, 5)); } catch {}
+  }
+  let feitos = {}, espera = 0, falhas = 0;
+  r.lang = "pt-BR"; r.continuous = true; r.interimResults = true;
+  r.onstart = () => { feitos = {}; desenharMic("Ouvindo" + (local ? " (sem internet)" : "") + ". Diga: killer no 8"); };
+  r.onresult = (e) => {
+    falhas = 0;
+    clearTimeout(espera);
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const texto = e.results[i][0].transcript, final = e.results[i].isFinal;
+      const agir = () => {
+        const cs = entenderFala(texto, final);
+        // cada trecho pode ter várias calls: só obedece às que ainda não foram
+        for (const c of cs.slice(feitos[i] || 0)) obedecer(c);
+        feitos[i] = Math.max(feitos[i] || 0, cs.length);
+      };
+      // texto parcial ainda pode mudar: espera ele parar por um instante
+      if (final) agir(); else espera = setTimeout(() => mic === r && agir(), 250);
+      if (texto.trim()) desenharMic("Ouvi: " + texto.trim().slice(-60));
+    }
+  };
+  r.onerror = (e) => {
+    if (FALHAS_MIC[e.error]) falhaMic(e.error);
+    else if (e.error === "phrases-not-supported") {
+      try { r.phrases = []; } catch {}
+    } else if (e.error === "network") {
+      falhas++;
+      desenharMic("O reconhecimento de voz não respondeu. Tentando de novo…");
+    }
+  };
+  // o navegador encerra a escuta de tempos em tempos: religa enquanto o botão estiver ligado
+  r.onend = () => setTimeout(() => {
+    if (mic !== r) return;
+    if (falhas >= 4) { desligarMic(); desenharMic("O comando de voz não funciona neste navegador. Tente o Chrome."); return; }
+    try { iniciar(); } catch {}
+  }, 200 + falhas * 1000);
+  const iniciar = () => (faixaMic ? r.start(faixaMic) : r.start());
+  if (!local) desenharMic("Libere o microfone se o navegador pedir.");
+  try { iniciar(); } catch { desligarMic(); }
+}
+function desligarMic() {
+  const r = mic;
+  mic = null;
+  r?.abort();
+  faixaMic?.stop();
+  faixaMic = null;
+  desenharMic("");
+}
+function desenharMic(texto) {
+  $("mic").setAttribute("aria-pressed", !!mic);
+  $("mic-txt").textContent = mic ? "Ouvindo" : "Falar call";
+  $("ouvi").textContent = texto;
+}
+$("mic").hidden = !Reconhecimento;
+$("mic").onclick = () => (mic ? desligarMic() : ligarMic());
 
 /* ---------- tela ---------- */
 
@@ -519,6 +677,7 @@ $("copiar-refs").onclick = async () => {
 addEventListener("keydown", (e) => {
   if (!sala || document.querySelector("dialog[open]") || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
   if (/^[1-9]$/.test(e.key)) return marcar(Number(e.key));
+  if (e.key.toUpperCase() === "M" && Reconhecimento) return $("mic").click();
   const t = Object.keys(TIPOS).find((k) => TIPOS[k].tecla === e.key.toUpperCase());
   if (t) escolherTipo(t);
 });

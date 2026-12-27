@@ -37,6 +37,9 @@ Recorte rente à borda do mapa, porque a grade divide a imagem inteira em 9 part
 - Escolha o que marcar e clique na posição, ou aperte de 1 a 9 no numpad.
 - Killer, Tô indo e Ajuda somem sozinhos. Gerador, Totem, Portão e Escotilha ficam até alguém clicar de novo.
 - A tela do celular fica acesa enquanto você está na sala. Com economia de bateria, o aparelho pode recusar.
+- **Falar call** liga o microfone: diga "killer no 8", "gerador no 4" ou "apaga gerador no 4". Um bipe confirma.
+  Testado no Chrome para computador; no Edge não reconheceu nada nos testes. No Chrome recente a fala é reconhecida no próprio aparelho,
+  depois de baixar um pacote na primeira vez. Nos outros casos o áudio vai para o serviço do navegador (Google ou Microsoft). Use fone.
 - As calls dos outros são faladas em voz alta ("killer no 7"). As suas, não. Para testar o som, desligue e ligue o botão de voz. Os atalhos de teclado só funcionam com o site em foco.
 
 ## Como funciona
