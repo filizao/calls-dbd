@@ -35,6 +35,7 @@ Para valer para todo mundo que abrir o site, clique em **Copiar para o mapas.js*
 - Alguém cria a partida e manda o link ou o código.
 - Escolha o que marcar e clique na posição, ou aperte de 1 a 9 no numpad.
 - Killer, Tô indo e Ajuda somem sozinhos. Gerador, Totem, Portão e Escotilha ficam até alguém clicar de novo.
+- A tela do celular fica acesa enquanto você está na sala. Com economia de bateria, o aparelho pode recusar.
 - As calls dos outros são faladas em voz alta. Os atalhos de teclado só funcionam com o site em foco.
 
 ## Como funciona

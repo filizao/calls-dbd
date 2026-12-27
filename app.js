@@ -58,6 +58,7 @@ function entrar(codigo) {
     c.on("error", () => sala === s && desenharStatus());
   }
   desenhar();
+  manterTelaAcesa();
 }
 
 function enviar(topico, obj, qos = 0) {
@@ -183,6 +184,7 @@ function sair() {
   const s = sala;
   if (online()) presenca("tchau");
   sala = null;
+  soltarTela();
   for (const c of s.clientes) c.end();
   window.speechSynthesis?.cancel();
   history.replaceState(null, "", location.pathname + location.search);
@@ -190,6 +192,27 @@ function sair() {
   $("entrada").hidden = false;
   $("codigo").value = s.codigo;
 }
+
+/* ---------- tela acesa ---------- */
+
+// O navegador solta a trava sempre que a página é escondida, então ela é pedida de novo na volta.
+let trava = null, pedindoTrava = false;
+async function manterTelaAcesa() {
+  if (!sala || trava || pedindoTrava || document.hidden || !navigator.wakeLock) return;
+  pedindoTrava = true;
+  try {
+    const t = await navigator.wakeLock.request("screen");
+    t.addEventListener("release", () => { if (trava === t) trava = null; });
+    trava = t;
+  } catch {} // recusado, por exemplo com economia de bateria: a sala funciona igual
+  pedindoTrava = false;
+  if (!sala) soltarTela(); // saiu enquanto o pedido estava em andamento
+}
+function soltarTela() {
+  trava?.release().catch(() => {});
+  trava = null;
+}
+document.addEventListener("visibilitychange", manterTelaAcesa);
 
 /* ---------- avisos ---------- */
 
