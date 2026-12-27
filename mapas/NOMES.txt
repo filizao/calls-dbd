@@ -1,4 +1,4 @@
-Salve cada imagem nesta pasta com um destes nomes (.webp, .png ou .jpg):
+Imagem é opcional. Salve nesta pasta com um destes nomes (.webp, .png ou .jpg):
 
 The MacMillan Estate
   coal-tower.png
@@ -37,7 +37,11 @@ Red Forest
   the-temple-of-purgation.png
 
 Springwood
-  badham-preschool.png
+  badham-preschool-i.png
+  badham-preschool-ii.png
+  badham-preschool-iii.png
+  badham-preschool-iv.png
+  badham-preschool-v.png
 
 Gideon Meat Plant
   the-game.png

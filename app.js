@@ -26,7 +26,13 @@ let tipo = "killer";
 
 // Referências anotadas pelo grupo, por cima das que vêm em mapas.js. Ficam salvas no navegador.
 const refs = {}; // "mapa/casa": { v, por, texto }
-const referencia = (id, casa) => refs[id + "/" + casa]?.texto ?? (REFERENCIAS[id]?.[casa] || "");
+const correcao = (id, casa) => refs[id + "/" + casa]?.texto ?? REFERENCIAS[id]?.[casa];
+const casaDe = ([x, y]) => GRADE[Math.min(2, Math.floor(y * 3 / 100)) * 3 + Math.min(2, Math.floor(x * 3 / 100))];
+// Com imagem própria a orientação pode ser outra, então os marcos prontos saem de cena.
+let comImagem = false;
+const marcos = (id) => (comImagem ? [] : MARCOS[id] || []);
+const referencia = (id, casa) => correcao(id, casa) ??
+  [...new Set(marcos(id).filter((p) => casaDe(p) === casa).map((p) => p[2]))].join(" e ");
 
 /* ---------- comunicação ---------- */
 
@@ -109,7 +115,7 @@ function aplicarRef(chave, m) {
   const [id, casa] = chave.split("/");
   if (!Object.hasOwn(MAPAS, id) || !/^[1-9]$/.test(casa) || !Number.isSafeInteger(m.v) || typeof m.texto !== "string") return false;
   if (refs[chave] && !maisNovo(m, refs[chave])) return false;
-  refs[chave] = { v: m.v, por: String(m.por), texto: m.texto.slice(0, 24) };
+  refs[chave] = { v: m.v, por: String(m.por), texto: m.texto.slice(0, 48) };
   try { localStorage.setItem("refs", JSON.stringify(refs)); } catch {}
   return true;
 }
@@ -217,7 +223,7 @@ document.addEventListener("visibilitychange", manterTelaAcesa);
 /* ---------- avisos ---------- */
 
 function avisar(quem, t, casa, por) {
-  const ref = referencia(sala.mapa.id, casa);
+  const ref = referencia(sala.mapa.id, Number(casa));
   anotar(quem, `${TIPOS[t].nome} no ${casa}${ref && " · " + ref}`, t);
   if (voz && por !== eu && window.speechSynthesis) {
     if (t === "killer") speechSynthesis.cancel(); // killer fura a fila
@@ -266,25 +272,45 @@ function desenharMapa() {
   $("trocar").textContent = m ? "Trocar mapa" : "Escolher mapa";
   if (mapaNaTela === id) return;
   mapaNaTela = id;
+  comImagem = false;
   const img = $("img"), tab = $("tabuleiro");
   img.hidden = true; $("falta").hidden = true;
   tab.classList.remove("com-imagem");
   tab.style.setProperty("--prop", 1);
+  tab.classList.toggle("com-marcos", !!MARCOS[id]);
   if (!m) { img.removeAttribute("src"); return; }
   const tentativas = ["webp", "png", "jpg"];
   const proxima = () => {
     const ext = tentativas.shift();
     if (ext) return void (img.src = `mapas/${id}.${ext}`);
-    $("falta").textContent = `Sem imagem para este mapa. Coloque o arquivo em mapas/${id}.png`;
-    $("falta").hidden = false;
+    if (mapaNaTela !== id) return;
+    $("falta").textContent = "Posições aproximadas." +
+      (marcos(id).some((p) => p[2].startsWith("Cabana")) ? " Ache a cabana no jogo e parta do número dela." : "");
+    $("falta").hidden = !MARCOS[id];
   };
   img.onload = () => {
+    comImagem = true;
+    tab.classList.remove("com-marcos");
     tab.style.setProperty("--prop", img.naturalWidth / img.naturalHeight);
     tab.classList.add("com-imagem");
     img.alt = "Mapa " + m.nome; img.hidden = false;
+    desenharGrade();
   };
   img.onerror = proxima;
   proxima();
+}
+
+// Cada marco fica preso dentro da sua posição, puxado para o lado em que a estrutura realmente está.
+function desenharMarcos(id, casa) {
+  if (correcao(id, casa) !== undefined) return []; // o grupo já corrigiu esta posição
+  return marcos(id).filter((p) => casaDe(p) === casa).map(([x, y, nome]) => {
+    const e = document.createElement("span");
+    e.className = "marco" + (nome.startsWith("Cabana") ? " cabana" : nome.startsWith("Main") ? " main" : "");
+    e.textContent = nome;
+    const px = Math.min(100, x * 3 % 100), py = Math.min(100, y * 3 % 100);
+    e.style.cssText = `left:${px}%;top:${py}%;transform:translate(-${px}%,-${py}%)`;
+    return e;
+  });
 }
 
 function desenharGrade() {
@@ -297,7 +323,8 @@ function desenharGrade() {
     const pings = sala.pings.filter((p) => p.casa == casa);
     for (const p of pings) itens.push([p.tipo, p.quem]);
     const botao = $("casa" + casa), ref = referencia(sala.mapa.id, casa);
-    botao.children[1].textContent = ref;
+    botao.children[1].textContent = correcao(sala.mapa.id, casa) ?? "";
+    botao.children[2].replaceChildren(...desenharMarcos(sala.mapa.id, casa));
     botao.classList.toggle("perigo", pings.some((p) => p.tipo === "killer"));
     botao.setAttribute("aria-label", [`Posição ${casa}`, ...(ref ? [ref] : []), ...itens.map(([t]) => TIPOS[t].nome)].join(", "));
     botao.lastChild.replaceChildren(...itens.map(([t, quem]) => {
@@ -346,7 +373,8 @@ for (const casa of GRADE) {
   const n = document.createElement("span"); n.className = "num"; n.textContent = casa;
   const m = document.createElement("span"); m.className = "marcas";
   const r = document.createElement("span"); r.className = "ref";
-  b.append(n, r, m);
+  const f = document.createElement("span"); f.className = "marcos-casa";
+  b.append(n, r, f, m);
   b.onclick = () => marcar(casa);
   $("grade").append(b);
 }
@@ -409,7 +437,7 @@ $("busca").oninput = listarMapas;
 let mapaEmEdicao = "";
 for (const casa of GRADE) {
   const l = document.createElement("label"), i = document.createElement("input");
-  i.id = "ref" + casa; i.maxLength = 24; i.autocomplete = "off";
+  i.id = "ref" + casa; i.maxLength = 48; i.autocomplete = "off";
   l.append(String(casa), i);
   $("campos-refs").append(l);
 }
@@ -440,7 +468,7 @@ $("copiar-refs").onclick = async () => {
   if (!salvarRefs()) return;
   const tudo = {};
   for (const id of Object.keys(MAPAS))
-    for (const casa of GRADE) { const t = referencia(id, casa); if (t) (tudo[id] ??= {})[casa] = t; }
+    for (const casa of GRADE) { const t = correcao(id, casa); if (t !== undefined) (tudo[id] ??= {})[casa] = t; }
   const texto = "const REFERENCIAS = " + JSON.stringify(tudo, null, 2) + ";";
   try { await navigator.clipboard.writeText(texto); $("copiar-refs").textContent = "Copiado"; }
   catch { prompt("Copie o texto:", texto); }

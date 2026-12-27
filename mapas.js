@@ -8,7 +8,7 @@ const REINOS = {
   "Backwater Swamp": ["Grim Pantry", "The Pale Rose"],
   "Léry's Memorial Institute": ["Treatment Theatre"],
   "Red Forest": ["Mother's Dwelling", "The Temple of Purgation"],
-  "Springwood": ["Badham Preschool"],
+  "Springwood": ["Badham Preschool I", "Badham Preschool II", "Badham Preschool III", "Badham Preschool IV", "Badham Preschool V"],
   "Gideon Meat Plant": ["The Game"],
   "Yamaoka Estate": ["Family Residence", "Sanctum of Wrath"],
   "Ormond": ["Mount Ormond Resort", "Ormond Lake Mine"],
@@ -30,12 +30,6 @@ for (const [reino, nomes] of Object.entries(REINOS))
     MAPAS[id] = { id, nome, reino };
   }
 
-// Referências: o que NUNCA muda de lugar em cada mapa. Gerador e totem não entram aqui.
-// Convenção: a cabana do assassino fica sempre num número alto (7, 8 ou 9), ou no 5 se for no meio.
-// No site, "Editar referências > Copiar para o mapas.js" gera este bloco com o que o grupo anotou.
-const REFERENCIAS = {
-  "mount-ormond-resort": { 7: "Cabana", 5: "Main", 6: "Trator" },
-  "toba-landing": { 8: "Cabana", 5: "Main", 7: "Planta", 3: "Planta" },
-  "dead-sands": { 5: "Cabana", 8: "Rei Leão", 2: "Chafariz ou túmulo" },
-  "treatment-theatre": { 2: "Main (elétrica)", 4: "Biblioteca", 5: "Meio", 6: "Banheirão", 8: "Banheirão" },
-};
+// Correções do grupo, por cima do que vem em marcos.js. Formato: "id-do-mapa": { 7: "Cabana" }
+// No site, "Referências > Copiar para o mapas.js" gera este bloco com o que o grupo mudou.
+const REFERENCIAS = {};

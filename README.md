@@ -11,24 +11,25 @@ Site para passar calls de Dead by Daylight: o mapa dividido como o numpad, com s
 ## Colocar no ar (GitHub Pages)
 
 1. Crie um repositório **público** no GitHub.
-2. Clique em **Add file > Upload files** e arraste `index.html`, `style.css`, `app.js`, `mapas.js`, `README.md` e a pasta `mapas`.
+2. Clique em **Add file > Upload files** e arraste `index.html`, `style.css`, `app.js`, `mapas.js`, `marcos.js`, `README.md` e a pasta `mapas`.
 3. Em **Settings > Pages**, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)`, e salve.
 4. Em alguns minutos o site abre em `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
 
-## Imagens dos mapas
+## Estruturas pré-marcadas
 
-Coloque imagens vistas de cima na pasta `mapas`. Os nomes exatos estão em `mapas/NOMES.txt`.
-Sem imagem, o mapa mostra só a grade numerada. Recorte a imagem rente à borda do mapa,
-porque a grade divide a imagem inteira em 9 partes iguais.
+Todos os mapas já vêm com o que nunca muda de lugar (cabana, main, trator, barco). Os dados estão em `marcos.js`.
+As posições são aproximadas e os mapas estão girados para a cabana ficar em número alto (7, 8 ou 9).
+Conferido nas plantas de [Hens333](https://hens333.com/callouts), KaiserAleex e EagerFace, reunidas no
+[DBD Map Overlay](https://github.com/LucaFontanot/dbd-map-overlay). As imagens deles não são usadas aqui.
 
-Para adicionar um mapa novo do jogo, edite `mapas.js`.
-
-## Referências fixas
-
-Cada posição pode mostrar o que nunca muda de lugar ali (cabana, main, trator). No botão **Referências**,
-qualquer pessoa da sala anota e todos recebem. As anotações ficam salvas no navegador de cada um.
+Para corrigir, use o botão **Referências**: todos da sala recebem, e fica salvo no navegador de cada um.
 Para valer para todo mundo que abrir o site, clique em **Copiar para o mapas.js** e troque o bloco
 `const REFERENCIAS = {...};` desse arquivo pelo texto copiado.
+
+## Imagens próprias (opcional)
+
+Uma imagem na pasta `mapas`, com o nome que está em `mapas/NOMES.txt`, aparece no lugar das marcas prontas.
+Recorte rente à borda do mapa, porque a grade divide a imagem inteira em 9 partes iguais.
 
 ## Como usar
 
