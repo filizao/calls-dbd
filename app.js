@@ -65,6 +65,7 @@ function entrar(codigo) {
   }
   desenhar();
   manterTelaAcesa();
+  if (voz) falar(" ", 0); // o iPhone só libera a voz se a primeira fala vier de um toque
 }
 
 function enviar(topico, obj, qos = 0) {
@@ -246,14 +247,30 @@ document.addEventListener("visibilitychange", procurarVersaoNova);
 
 /* ---------- avisos ---------- */
 
+// Prefere uma voz instalada no aparelho: as da internet demoram segundos para começar.
+function vozLocal() {
+  const lingua = (v) => v.lang.replace("_", "-").toLowerCase();
+  const locais = speechSynthesis.getVoices().filter((v) => v.localService && lingua(v).startsWith("pt"));
+  return locais.find((v) => lingua(v) === "pt-br") || locais[0] || null;
+}
+let falaAtual = null; // guardada para o navegador não descartar a fala no meio
+function falar(texto, volume = 1) {
+  if (!window.speechSynthesis) return;
+  const f = new SpeechSynthesisUtterance(texto);
+  f.lang = "pt-BR"; f.rate = 1.15; f.volume = volume;
+  const v = vozLocal();
+  if (v) f.voice = v;
+  falaAtual = f;
+  speechSynthesis.speak(f);
+}
+window.speechSynthesis?.getVoices(); // a lista carrega aos poucos; pedir cedo deixa pronta
+
 function avisar(quem, t, casa, por) {
   const ref = referencia(sala.mapa.id, Number(casa));
   anotar(quem, `${TIPOS[t].nome} no ${casa}${ref && " · " + ref}`, t);
   if (voz && por !== eu && window.speechSynthesis) {
     if (t === "killer") speechSynthesis.cancel(); // killer fura a fila
-    const f = new SpeechSynthesisUtterance(`${TIPOS[t].fala} no ${casa}${ref && ", " + ref}`);
-    f.lang = "pt-BR"; f.rate = 1.15;
-    speechSynthesis.speak(f);
+    falar(`${TIPOS[t].fala} no ${casa}`); // só o número: a referência fica escrita na tela
   }
 }
 function anotar(quem, texto, t) {
@@ -449,7 +466,8 @@ $("copiar").onclick = async () => {
 $("voz").onclick = () => {
   voz = !voz;
   localStorage.setItem("voz", voz ? "sim" : "nao");
-  if (!voz) window.speechSynthesis?.cancel();
+  window.speechSynthesis?.cancel();
+  if (voz) falar("voz ligada"); // também serve para a pessoa testar o som
   desenharVoz();
 };
 $("sair").onclick = sair;
