@@ -14,6 +14,8 @@ button:disabled{opacity:.45;cursor:default}
 [data-tipo=killer]{--c:#e5432f}[data-tipo=indo]{--c:#7cc4e8}[data-tipo=ajuda]{--c:#f08fb0}[data-tipo=gerador]{--c:#f2c14b}
 [data-tipo=totem]{--c:#b99cf0}[data-tipo=portao]{--c:#8fd08a}[data-tipo=escotilha]{--c:#e8e2d2}
 
+#atualizar{display:block;width:100%;border:0;border-radius:0;background:#f2c14b;color:#15191a;font-weight:600}
+
 #entrada{min-height:100dvh;display:grid;grid-template-columns:minmax(0,400px) minmax(0,440px);gap:clamp(32px,8vw,120px);align-items:center;justify-content:center;padding:24px}
 #form-entrada{display:flex;flex-direction:column;gap:8px}
 #entrada h1{font-size:clamp(52px,9vw,84px);font-weight:700}

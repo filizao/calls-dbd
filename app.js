@@ -220,6 +220,30 @@ function soltarTela() {
 }
 document.addEventListener("visibilitychange", manterTelaAcesa);
 
+/* ---------- versão nova ---------- */
+
+// O número ?v= em index.html identifica a versão. Aumente-o sempre que publicar uma mudança.
+const versaoDe = (html) => html.match(/app\.js\?v=(\d+)/)?.[1];
+const minhaVersao = versaoDe(document.currentScript.src);
+async function procurarVersaoNova() {
+  if (document.hidden) return;
+  try {
+    // "reload" também renova a cópia guardada pelo navegador, que o location.reload() vai usar
+    const r = await fetch(location.pathname + location.search, { cache: "reload" });
+    const nova = r.ok && versaoDe(await r.text());
+    if (!nova || nova === minhaVersao) return;
+    // fora da sala atualiza sozinho, uma vez por versão; dentro da sala a pessoa decide a hora
+    if (!sala && !$("nome").matches(":focus") && !$("codigo").matches(":focus") && sessionStorage.getItem("atualizou") !== nova) {
+      sessionStorage.setItem("atualizou", nova);
+      location.reload();
+    } else $("atualizar").hidden = false;
+  } catch {} // sem internet: tenta de novo na próxima
+}
+$("atualizar").onclick = () => location.reload();
+procurarVersaoNova();
+setInterval(procurarVersaoNova, 5 * 60000);
+document.addEventListener("visibilitychange", procurarVersaoNova);
+
 /* ---------- avisos ---------- */
 
 function avisar(quem, t, casa, por) {
