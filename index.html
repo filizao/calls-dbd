@@ -2,13 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15191a">
 <title>Calls DBD</title>
 <meta name="description" content="Mapa numerado para passar calls de Dead by Daylight em grupo.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'><rect width='9' height='9' fill='%2315191a'/><path d='M3 1v7M6 1v7M1 3h7M1 6h7' stroke='%23e8e2d2' stroke-width='.5'/><rect x='6.3' y='1' width='1.7' height='1.7' fill='%23e5432f'/></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -40,7 +41,6 @@
   <section id="area-mapa">
     <div class="titulo">
       <div><h2 id="mapa-nome">Nenhum mapa escolhido</h2><p id="mapa-reino"></p></div>
-      <button id="editar-refs">Editar referências</button>
       <button id="trocar" class="principal">Escolher mapa</button>
     </div>
     <div id="moldura"><div id="tabuleiro"><img id="img" alt="" hidden><div id="grade"></div></div></div>
@@ -49,7 +49,7 @@
   <aside>
     <h3>O que marcar</h3>
     <div id="tipos" role="radiogroup" aria-label="Tipo de call"></div>
-    <button id="limpar">Limpar marcações</button>
+    <div class="ferramentas"><button id="limpar">Limpar marcações</button><button id="editar-refs">Referências</button></div>
     <h3>Últimas calls</h3>
     <ol id="feed" aria-live="polite"></ol>
   </aside>
@@ -75,7 +75,7 @@
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js" integrity="sha384-Bi12oAdYr14AFkifhhBlMiJVpDvueq9uEXPV1B+vtGzvngGIdSIi/k4kDG+YDnyY" crossorigin="anonymous"></script>
-<script src="mapas.js"></script>
-<script src="app.js"></script>
+<script src="mapas.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

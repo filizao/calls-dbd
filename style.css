@@ -6,7 +6,7 @@ body{margin:0;background:var(--fundo);color:var(--osso);min-height:100dvh}
 h1,h2,h3,.num,#cod{font-family:"Barlow Condensed","Arial Narrow",sans-serif;margin:0;line-height:1}
 p{margin:0}
 button,input{font:inherit;color:inherit;border-radius:4px;border:1px solid var(--linha);background:var(--placa);min-height:44px;padding:0 14px}
-button{cursor:pointer;font-weight:500}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;font-weight:500}
 button:hover{border-color:var(--fraco)}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:2px solid var(--osso);outline-offset:2px}
@@ -47,7 +47,7 @@ header{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #grade{position:absolute;inset:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr))}
 #grade.parada{opacity:.5}
 .casa{position:relative;background:none;border:1px solid #6b7776;border-radius:0;padding:0;min-height:0;overflow:hidden}
-.casa:hover{background:#e8e2d21a}
+@media (hover:hover){.casa:hover{background:#e8e2d21a}}
 .casa:focus-visible{outline-offset:-3px}
 .num{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-size:clamp(48px,11vh,110px);color:#5b6667}
 .com-imagem .num{inset:0 auto auto 0;font-size:26px;color:var(--osso);background:#15191ad9;padding:5px 9px}
@@ -68,7 +68,8 @@ aside h3:first-child{margin-top:8px}
 #tipos kbd{margin-left:auto;font:inherit;font-size:13px;color:var(--fraco)}
 #tipos [aria-checked=true]{background:var(--c);color:#15191a;border-color:var(--c);font-weight:600}
 #tipos [aria-checked=true] :is(span,kbd){color:inherit}
-#limpar{width:100%;margin-top:8px;background:none}
+.ferramentas{display:grid;grid-template-columns:3fr 2fr;gap:4px;margin-top:8px}
+.ferramentas button{background:none;padding:0 6px}
 #feed{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
 #feed li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--linha)}
 #feed b{color:var(--c,var(--osso));font-weight:600}
@@ -96,21 +97,66 @@ dialog::backdrop{background:#0009}
 .acoes{display:flex;flex-wrap:wrap;gap:8px}
 .acoes :first-child{margin-right:auto}
 
+/* Celular e tablet em pé: mapa e botões de call cabem na tela sem rolar */
 @media (max-width:820px){
-  .titulo{flex-wrap:wrap;gap:8px}
-  .titulo>div{width:100%}
-  .titulo button{flex:1}
-  .ref{font-size:13px;inset:5px 4px auto}
-  #entrada{grid-template-columns:minmax(0,420px)}
+  #entrada{grid-template-columns:minmax(0,420px);padding:24px max(20px,env(safe-area-inset-right)) 24px max(20px,env(safe-area-inset-left))}
   .numpad-deco{display:none}
-  #sala{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}
-  header{gap:6px}header button{padding:0 9px;font-size:15px}#copiar{gap:8px;margin-right:auto}
-  #jogadores{order:5;width:100%;margin:0}
-  #mapa-nome{font-size:26px}
-  #tabuleiro{width:min(100%,calc(62dvh*var(--prop)))}
-  .num{font-size:52px}
-  .marca{font-size:13px;padding:2px 5px}
-  #tipos{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  #sala{grid-template-columns:minmax(0,1fr);gap:8px;
+    padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  header{gap:6px}
+  header button{padding:0 9px;font-size:15px}
+  #copiar{gap:8px;margin-right:auto}
+  #jogadores{order:5;width:100%;margin:0;gap:0 12px;font-size:14px}
+  #status:empty{display:none}
+  .titulo{gap:8px;margin-bottom:8px}
+  #mapa-nome{font-size:22px}
+  #mapa-reino{font-size:13px;margin-top:2px}
+  #falta{font-size:12px;margin-top:4px}
+  #tabuleiro{width:min(100%,max(240px,calc((100dvh - 346px)*var(--prop))))}
+  .num{font-size:clamp(40px,14vw,90px)}
+  .ref{font-size:13px;inset:5px 4px auto}
+  .com-imagem .num{font-size:20px;padding:3px 7px}
+  .com-imagem .ref{max-width:calc(100% - 26px);padding:3px 5px;font-size:12px}
+  .marcas{inset:auto 2px 3px;gap:2px}
+  .marca{font-size:12px;padding:2px 5px}
+  .marca small{font-size:11px}
+  aside h3:first-child{display:none}
+  #tipos{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #tipos button{flex-direction:column;justify-content:center;gap:2px;padding:4px 2px;min-height:50px;font-size:14px;line-height:1.1}
   #tipos kbd{display:none}
+  .ferramentas{margin-top:4px}
+}
+@media (max-width:480px){
+  dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
+  .busca{padding:max(10px,env(safe-area-inset-top)) 10px 10px}
+  #lista{padding:0 10px 24px;columns:1}
+  #refs{height:fit-content;max-height:100dvh;margin-top:0}
+  #form-refs{padding:14px 12px}
+  #campos-refs{gap:6px}
+  #campos-refs input{padding:0 6px}
+  .acoes{display:grid;grid-template-columns:1fr 1fr}
+  .acoes :first-child{grid-column:1/-1;margin:0;order:3}
+  .acoes button{padding:0 6px}
+}
+/* Celular deitado: mapa de um lado, botões do outro */
+@media (max-height:500px) and (orientation:landscape){
+  #sala{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:6px 14px;align-items:start;
+    padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}
+  #area-mapa{grid-row:1/3;grid-column:1}
+  header{grid-column:2}
+  aside{grid-column:2}
+  .titulo{margin-bottom:6px;flex-wrap:nowrap}
+  #mapa-nome{font-size:20px}
+  #mapa-reino,#falta{display:none}
+  #tabuleiro{min-width:0;width:min(100%,calc((100dvh - 68px)*var(--prop)))}
+  .num{font-size:44px}
+  aside h3:first-child{display:none}
+  #tipos{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #tipos button{flex-direction:column;justify-content:center;gap:2px;padding:4px 2px;font-size:14px;line-height:1.1}
+  #tipos kbd{display:none}
+  aside h3{margin:12px 0 4px}
+  #entrada{padding-block:16px}
+  #entrada h1{font-size:44px}
+  .intro{margin:0 0 6px;font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){.casa.perigo{animation:none}}

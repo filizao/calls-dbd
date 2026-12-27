@@ -25,7 +25,7 @@ Para adicionar um mapa novo do jogo, edite `mapas.js`.
 
 ## Referências fixas
 
-Cada posição pode mostrar o que nunca muda de lugar ali (cabana, main, trator). Em **Editar referências**,
+Cada posição pode mostrar o que nunca muda de lugar ali (cabana, main, trator). No botão **Referências**,
 qualquer pessoa da sala anota e todos recebem. As anotações ficam salvas no navegador de cada um.
 Para valer para todo mundo que abrir o site, clique em **Copiar para o mapas.js** e troque o bloco
 `const REFERENCIAS = {...};` desse arquivo pelo texto copiado.
